@@ -5,21 +5,68 @@ import express from "express";
 import mongoose from "mongoose";
 import Blog from "./models/Blog.js";
 import AppError from "./middleware/AppError.js";
+import authRoutes from "./routes/authRoutes.js";
 import dotenv from "dotenv";
+import authMiddleware from "./middleware/authMiddleware.js";
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+app.use("/auth" , authRoutes); // auth Router
+
 app.get("/", (req,res)=>{
     res.send("Hello from my backend!");
     console.log("Recieved Request from Frontend");
 });
 
 app.get("/blogs" , async(req,res)=>{
-    const allBlogs = await Blog.find();
-    res.json(allBlogs);
+    const page = req.query.page === undefined ? 1 : Number(req.query.page);
+    const limitPerPage = req.query.limit === undefined ? 1 :  Number(req.query.limit);
+    const author = req.query.author;
+
+    // Validation
+    if (!Number.isInteger(page) || page < 1) {
+        throw new AppError("Page must be a positive integer", 400);
+    }
+    if (!Number.isInteger(limitPerPage) || limitPerPage < 1 || limitPerPage > 100) {
+        throw new AppError("Limit must be between 1 and 100", 400);
+    }
+
+    // Filter Logic
+    function escapeRegex(text) {
+        return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+    const filter = {};
+    if (author && author.trim()) {
+        filter.author = {
+            $regex: escapeRegex(author.trim()), // allows partial matching
+            $options: "i" // makes matching case-insensitive
+        };
+    }
+
+    // Pagination Logic
+    const skipCount = (page-1)*limitPerPage;
+
+    const [totalBlogs, allBlogs] = await Promise.all([
+        Blog.countDocuments(filter),
+        Blog.find(filter).skip(skipCount).limit(limitPerPage)
+    ]);
+
+    const totalPages = Math.ceil(totalBlogs/limitPerPage);
+
+    res.json({
+        "blogs": allBlogs,
+        "pagination": {
+          "currentPage": page,
+          "limit": limitPerPage,
+          "totalBlogs": totalBlogs,
+          "totalPages": totalPages,
+          "hasNextPage": page < totalPages,
+          "hasPrevPage": page > 1
+        }
+    });
     console.log("Blogs Sent Successfully");
 });
 
@@ -34,17 +81,18 @@ app.get("/blogs/:id", async(req,res)=>{
     console.log("Blog Sent Successfully");
 });
 
-app.post("/blogs", async(req,res)=>{
+app.post("/blogs", authMiddleware, async(req,res)=>{
     const newBlog = await Blog.create({
         title : req.body.title,
         author : req.body.author,
-        content : req.body.content
+        content : req.body.content,
+        owner : req.user.userId
     });
     res.status(201).json(newBlog);
     console.log("Blog Posted Successfully");
 });
 
-app.put("/blogs/:id" , async(req,res)=>{
+app.put("/blogs/:id" , authMiddleware, async(req,res)=>{
     const id = req.params.id;
     if(!mongoose.isValidObjectId(id)){
         throw new AppError("Invalid Blog ID" , 400);
@@ -54,10 +102,17 @@ app.put("/blogs/:id" , async(req,res)=>{
         author : req.body.author,
         content : req.body.content
     }
-    const newBlog = await Blog.findByIdAndUpdate(id,updatedBlog,{
-        returnDocument : "after",
-        runValidators : true
-    });
+    const newBlog = await Blog.findOneAndUpdate(
+        {
+            _id : id,
+            owner : req.user.userId
+        },
+        updatedBlog,
+        {
+            runValidators : true,
+            returnDocument : "after"
+        });
+
     if(!newBlog){ // not able to find the prev blog , in that case newBlog conatins null
         throw new AppError("Blog not found" , 404);
     }
@@ -65,12 +120,16 @@ app.put("/blogs/:id" , async(req,res)=>{
     console.log("Blog Updated Successfully");
 });
 
-app.delete("/blogs/:id" , async(req,res)=>{
+app.delete("/blogs/:id" , authMiddleware, async(req,res)=>{
     const id = req.params.id;
     if(!mongoose.isValidObjectId(id)){
         throw new AppError("Invalid Blog ID" , 400);
     }
-    const deletedBlog = await Blog.findByIdAndDelete(id);
+    const deletedBlog = await Blog.findOneAndDelete(
+        {
+            _id : id,
+            owner : req.user.userId
+        });
     if(!deletedBlog){ // if the blog is not found and it returns null
         throw new AppError("Blog not found" , 404);
     }
@@ -91,6 +150,18 @@ app.use((err, req, res, next) =>{
         return res.status(400).json({
             message: "Validation Failed"
         });
+    }
+
+    if(err.name === "JsonWebTokenError" || err.name === "TokenExpiredError"){
+        return res.status(401).json({
+            message : "Invalid or Expired token"
+        });
+    }
+
+    if (err.code === 11000) {
+        return res.status(409).json({
+        message: "Email is already registered"
+    });
     }
 
     if(isDevelopment){
