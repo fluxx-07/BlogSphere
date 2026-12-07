@@ -1,6 +1,6 @@
 import dns from "node:dns";
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
-
+import cors from "cors";
 import express from "express";
 import mongoose from "mongoose";
 import Blog from "./models/Blog.js";
@@ -11,6 +11,9 @@ import authMiddleware from "./middleware/authMiddleware.js";
 dotenv.config();
 
 const app = express();
+app.use(cors({
+    origin: "http://localhost:5173"
+}));
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
