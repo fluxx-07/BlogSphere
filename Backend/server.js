@@ -11,9 +11,15 @@ import authMiddleware from "./middleware/authMiddleware.js";
 import aiRoutes from './routes/aiRoutes.js';
 
 const app = express();
+
+const allowedOrigins = [
+    "http://localhost:5173",
+    "https://blog-sphere-azure.vercel.app"
+];
 app.use(cors({
-    origin: "http://localhost:5173"
+    origin: allowedOrigins
 }));
+
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
