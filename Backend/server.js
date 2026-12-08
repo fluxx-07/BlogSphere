@@ -1,3 +1,4 @@
+import dotenv from "dotenv/config";
 import dns from "node:dns";
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 import cors from "cors";
@@ -6,9 +7,8 @@ import mongoose from "mongoose";
 import Blog from "./models/Blog.js";
 import AppError from "./middleware/AppError.js";
 import authRoutes from "./routes/authRoutes.js";
-import dotenv from "dotenv";
 import authMiddleware from "./middleware/authMiddleware.js";
-dotenv.config();
+import aiRoutes from './routes/aiRoutes.js';
 
 const app = express();
 app.use(cors({
@@ -18,7 +18,7 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 app.use("/auth" , authRoutes); // auth Router
-
+app.use('/ai', aiRoutes);
 app.get("/", (req,res)=>{
     res.send("Hello from my backend!");
     console.log("Recieved Request from Frontend");
