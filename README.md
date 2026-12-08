@@ -1,87 +1,82 @@
 # BlogSphere
 
-A backend-focused blog application built using Node.js, Express.js and MongoDB. BlogSphere provides RESTful APIs for blog management, user authentication and authorization.
+A full-stack blogging platform built with the MERN stack, featuring JWT-based authentication, blog management, and AI-powered writing assistance using Google Gemini.
 
-## Live Deployment
+**Live Demo:** [BlogSphere](https://blog-sphere-azure.vercel.app/)
 
-**Backend URL:** https://blogsphere-backend-ckn4.onrender.com
+**Backend API:** [Render](https://blogsphere-backend-ckn4.onrender.com)
 
-## Tech Stack
-
-- Node.js
-- Express.js
-- MongoDB Atlas
-- Render (Deployment)
+---
 
 ## Features
 
-- User registration and login
-- Secure password hashing using bcrypt
-- JWT-based authentication
-- Protected routes using authentication middleware
-- Ownership-based authorization for blog operations
-- Create, read, update and delete blogs
-- Pagination and author-based filtering
-- Input validation and centralized error handling
-- MongoDB Atlas integration
+- **User Authentication:** Secure registration and login using JWT and password hashing with bcrypt.
+- **Blog Management:** Create, read, update, and delete blog posts.
+- **Authorization:** Users can modify and delete only their own blog posts.
+- **Pagination:** Retrieve blogs in manageable pages.
+- **AI Writing Assistant:** Improve blog content using Google Gemini.
+- **Protected Routes:** Restrict access to authenticated users.
+- **Responsive Interface:** Minimal and accessible React-based frontend.
 
-## API Endpoints
+## Tech Stack
 
-### Authentication
+| Layer | Technologies |
+|---|---|
+| Frontend | React, Vite, React Router |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas, Mongoose |
+| Authentication | JSON Web Tokens (JWT), bcrypt |
+| AI Integration | Google Gemini API, `@google/genai` |
+| Deployment | Vercel (Frontend), Render (Backend) |
+
+
+## Getting Started
+
+Follow these steps to run BlogSphere locally.
+
+### Prerequisites
+
+Make sure you have the following installed:
+
+- Node.js
+- npm
+- MongoDB Atlas account or a running MongoDB instance
+- Google Gemini API key
+
+Use the exact variable names expected by the backend configuration.
+
+## API Overview
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/auth/register` | Register a new user |
-| POST | `/auth/login` | Login and receive JWT |
-
-### Blogs
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/blogs` | Get all blogs |
-| GET | `/blogs/:id` | Get a blog by ID |
+| GET | `/blogs` | Retrieve blogs |
+| GET | `/blogs/:id` | Retrieve a specific blog |
 | POST | `/blogs` | Create a blog |
 | PUT | `/blogs/:id` | Update a blog |
 | DELETE | `/blogs/:id` | Delete a blog |
+| POST | `/ai/improve` | Improve blog content using Gemini |
 
-Protected blog operations require a valid JWT Bearer token.
+Authentication routes are also available for user registration and login.
 
-### Query Parameters
-
-The GET `/blogs` endpoint supports:
-
-- `page` — page number
-- `limit` — number of blogs per page
-- `author` — filter blogs by author
-
-Example:
-
-`GET /blogs?page=1&limit=10&author=Piyush`
-
-## Local Setup
-
-1. Clone the repository.
-2. Navigate to the Backend directory.
-3. Install dependencies using `npm install`.
-4. Create a `.env` file with the required environment variables.
-5. Start the development server using `npm run dev`.
-
-### Environment Variables
-
-```env
-PORT=3000
-MONGO_URI=your_mongodb_connection_string
-NODE_ENV=development
-JWT_SECRET=your_generated_secret
-```
+**Note:** Blog creation, modification, deletion, and AI improvement require authentication.
 
 ## Deployment
 
-The backend is deployed on Render and uses MongoDB Atlas as its cloud database.
+The application is deployed using separate hosting services:
+
+- **Frontend:** Vercel
+- **Backend:** Render
+- **Database:** MongoDB Atlas
+
+The production frontend communicates with the deployed backend through its REST API.
 
 ## Future Improvements
 
-- Frontend integration
-- AI-powered writing assistant
-- Automated testing
-- CI/CD pipeline
+- Automatic logout when JWT tokens expire.
+- Rich text editing for blog content.
+- Blog search and filtering.
+- User profile management.
+- Automated backend testing.
+---
+
+If you find this project useful or interesting, consider giving the repository a star!
