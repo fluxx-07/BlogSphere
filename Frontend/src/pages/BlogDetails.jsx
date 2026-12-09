@@ -1,8 +1,9 @@
 
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 
 import Navbar from '../components/Navbar';
+import API_URL from '../config/api';
 
 function BlogDetails() {
     const { id } = useParams();
@@ -18,7 +19,7 @@ function BlogDetails() {
 
             try {
                 const response = await fetch(
-                    `https://blogsphere-backend-ckn4.onrender.com/blogs/${id}`
+                    `${API_URL}/blogs/${id}`
                 );
 
                 const data = await response.json();
@@ -41,23 +42,49 @@ function BlogDetails() {
         fetchBlog();
     }, [id]);
 
-    if (loading) {
-        return <p>Loading blog...</p>;
-    }
-
-    if (error) {
-        return <p>{error}</p>;
-    }
-
     return (
-        <div>
+        <div className="app-container">
             <Navbar />
 
-            <h1>{blog.title}</h1>
+            {loading && <p>Loading blog...</p>}
 
-            <p>Written by: {blog.author}</p>
+            {error && <p className="auth-error">{error}</p>}
 
-            <p>{blog.content}</p>
+            {!loading && !error && blog && (
+                <article className="article-container">
+
+                    <Link to="/home" className="back-link">
+                        ← Back to Home
+                    </Link>
+
+                    <header className="article-header">
+                        <span className="article-label">
+                            BLOG ARTICLE
+                        </span>
+
+                        <h1 className="article-title">
+                            {blog.title}
+                        </h1>
+
+                        <p className="article-author">
+                            Written by <strong>{blog.author}</strong>
+                        </p>
+                    </header>
+
+                    <div className="article-divider"></div>
+
+                    <div className="article-content">
+                        {blog.content}
+                    </div>
+
+                    <div className="article-footer">
+                        <Link to="/home" className="back-link">
+                            ← Back to all blogs
+                        </Link>
+                    </div>
+
+                </article>
+            )}
         </div>
     );
 }

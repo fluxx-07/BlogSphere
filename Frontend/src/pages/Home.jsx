@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 
 import Navbar from '../components/Navbar';
 import BlogList from '../components/BlogList';
+import API_URL from '../config/api';
 
 function Home() {
     const [blogs, setBlogs] = useState([]);
@@ -24,7 +25,7 @@ function Home() {
             const token = localStorage.getItem('token');
 
             const response = await fetch(
-                `https://blogsphere-backend-ckn4.onrender.com/blogs/${blogId}`,
+                `${API_URL}/blogs/${blogId}`,
                 {
                     method: 'DELETE',
                     headers: {
@@ -56,7 +57,7 @@ function Home() {
             setError('');
             try {
                 const response = await fetch(
-                    `https://blogsphere-backend-ckn4.onrender.com/blogs?page=${page}&limit=${limit}`
+                    `${API_URL}/blogs?page=${page}&limit=${limit}`
                 );
 
                 if (!response.ok) {
@@ -81,7 +82,13 @@ function Home() {
         <div className="app-container">
             <Navbar />
 
-            <h1>Welcome to BlogSphere!</h1>
+            <div className="dashboard-welcome">
+                <h1>Welcome to BlogSphere!</h1>
+                <p>
+                    Discover ideas, share your thoughts, and explore stories
+                    from the community.
+                </p>
+            </div>
 
             {loading && <p>Loading blogs...</p>}
 

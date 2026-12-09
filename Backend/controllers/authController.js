@@ -27,7 +27,7 @@ export const loginUser = async (req,res)=>{
         userId : user._id
     };
     const token = jwt.sign(payload,process.env.JWT_SECRET,{
-        expiresIn : "1h"
+        expiresIn : "100h"
     });
     res.status(200).json({
         "message" : "User Logged in Successfully",
