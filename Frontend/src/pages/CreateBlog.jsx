@@ -1,7 +1,9 @@
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import Navbar from '../components/Navbar';
+import API_URL from '../config/api';
 
 function CreateBlog() {
     const navigate = useNavigate();
@@ -26,7 +28,6 @@ function CreateBlog() {
         });
     }
 
-
     async function handleImprove() {
         if (!formData.content.trim()) {
             setError('Please write some content first');
@@ -40,19 +41,16 @@ function CreateBlog() {
         try {
             const token = localStorage.getItem('token');
 
-            const response = await fetch(
-                'https://blogsphere-backend-ckn4.onrender.com/ai/improve',
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify({
-                        content: formData.content
-                    })
-                }
-            );
+            const response = await fetch(`${API_URL}/ai/improve`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    content: formData.content
+                })
+            });
 
             const data = await response.json();
 
@@ -80,17 +78,14 @@ function CreateBlog() {
         try {
             const token = localStorage.getItem('token');
 
-            const response = await fetch(
-                'https://blogsphere-backend-ckn4.onrender.com/blogs',
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify(formData)
-                }
-            );
+            const response = await fetch(`${API_URL}/blogs`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(formData)
+            });
 
             const data = await response.json();
 
@@ -100,7 +95,7 @@ function CreateBlog() {
                 );
             }
 
-            navigate('/');
+            navigate('/home');
 
         } catch (err) {
             setError(err.message);
@@ -110,81 +105,121 @@ function CreateBlog() {
     }
 
     return (
-        <div>
+        <div className="app-container">
             <Navbar />
 
-            <h1>Create a Blog</h1>
+            <div className="create-blog-container">
 
-            <form onSubmit={handleSubmit}>
-                <input
-                    type="text"
-                    name="title"
-                    placeholder="Blog title"
-                    value={formData.title}
-                    onChange={handleChange}
-                    required
-                />
+                <div className="create-blog-header">
+                    <h1>Create a Blog</h1>
+                    <p>
+                        Share your thoughts, ideas and stories with the
+                        BlogSphere community.
+                    </p>
+                </div>
 
-                <input
-                    type="text"
-                    name="author"
-                    placeholder="Author name"
-                    value={formData.author}
-                    onChange={handleChange}
-                    required
-                />
+                <form className="create-blog-form" onSubmit={handleSubmit}>
 
-                <textarea
-                    name="content"
-                    placeholder="Write your blog..."
-                    value={formData.content}
-                    onChange={handleChange}
-                    required
-                />
+                    <div className="create-blog-field">
+                        <label htmlFor="title">Blog Title</label>
+                        <input
+                            id="title"
+                            type="text"
+                            name="title"
+                            placeholder="Give your blog a title..."
+                            value={formData.title}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
 
-                <button
-                    type="button"
-                    onClick={handleImprove}
-                    disabled={aiLoading || !formData.content.trim()}
-                >
-                    {aiLoading ? 'Improving...' : 'Improve with AI'}
-                </button>
+                    <div className="create-blog-field">
+                        <label htmlFor="author">Author Name</label>
+                        <input
+                            id="author"
+                            type="text"
+                            name="author"
+                            placeholder="Enter author name..."
+                            value={formData.author}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
 
+                    <div className="create-blog-field">
+                        <label htmlFor="content">Your Content</label>
+                        <textarea
+                            id="content"
+                            name="content"
+                            placeholder="Start writing your blog here..."
+                            value={formData.content}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
 
-                {aiSuggestion && (
-                    <div>
-                        <h3>AI Improved Version</h3>
-
-                        <p>{aiSuggestion}</p>
+                    <div className="ai-section">
+                        <div>
+                            <h3>AI Writing Assistant</h3>
+                            <p>
+                                Improve the clarity and quality of your writing.
+                            </p>
+                        </div>
 
                         <button
                             type="button"
-                            onClick={() => {
-                                setFormData({
-                                    ...formData,
-                                    content: aiSuggestion
-                                });
-                                setAiSuggestion('');
-                            }}
+                            className="ai-button"
+                            onClick={handleImprove}
+                            disabled={aiLoading || !formData.content.trim()}
                         >
-                            Accept
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => setAiSuggestion('')}
-                        >
-                            Reject
+                            {aiLoading ? 'Improving...' : 'Improve with AI'}
                         </button>
                     </div>
-                )}
 
-                <button type="submit" disabled={loading}>
-                    {loading ? 'Publishing...' : 'Publish Blog'}
-                </button>
-            </form>
+                    {aiSuggestion && (
+                        <div className="ai-suggestion">
+                            <h3>AI Improved Version</h3>
 
-            {error && <p>{error}</p>}
+                            <div className="ai-suggestion-content">
+                                {aiSuggestion}
+                            </div>
+
+                            <div className="ai-suggestion-actions">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setFormData({
+                                            ...formData,
+                                            content: aiSuggestion
+                                        });
+                                        setAiSuggestion('');
+                                    }}
+                                >
+                                    Accept Suggestion
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setAiSuggestion('')}
+                                >
+                                    Reject
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {error && <p className="auth-error">{error}</p>}
+
+                    <button
+                        type="submit"
+                        className="publish-button"
+                        disabled={loading}
+                    >
+                        {loading ? 'Publishing...' : 'Publish Blog'}
+                    </button>
+
+                </form>
+            </div>
         </div>
     );
 }

@@ -10,21 +10,27 @@ function Navbar() {
     function handleLogout() {
         localStorage.removeItem('token');
         setToken(null);
-        navigate('/login');
+        navigate('/');
     }
 
     return (
-        <nav>
-            <h2>BlogSphere</h2>
+        <nav className="navbar">
+            <Link to={token ? "/home" : "/"} className="navbar-brand">
+                BlogSphere
+            </Link>
 
             <div className="nav-links">
-                <Link to="/">Home</Link>
-
                 {token ? (
                     <>
-                        <Link to="/create-blog">Create Blog</Link>
+                        <Link to="/home">Home</Link>
+                        <Link to="/create-blog" className="nav-create">
+                            Create Blog
+                        </Link>
 
-                        <button onClick={handleLogout}>
+                        <button
+                            className="nav-logout"
+                            onClick={handleLogout}
+                        >
                             Logout
                         </button>
                     </>
